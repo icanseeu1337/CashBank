@@ -23,7 +23,7 @@
       --radius: 12px;
     }
 
-    *{
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -65,23 +65,22 @@
       will-change: transform;
     }
     
-    .header-bar {
+    .header-bar, .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      gap: 6px;
     }
     header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
+    .section-head h2 { font-size: 16px; font-weight: 700; }
     .currency-badge { font-size: 10px; font-weight: 600; color: var(--muted); }
 
     .balance-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
-    }
-    @media (max-width: 420px) {
-      .balance-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     .balance-card {
@@ -94,6 +93,7 @@
     .balance-card.bank { border-top: 4px solid var(--primary); }
     .balance-card.cash { border-top: 4px solid var(--success); }
     .balance-card.total { border-top: 4px solid #8b5cf6; }
+    .balance-card.savings { border-top: 4px solid #f59e0b; margin-bottom: 12px; }
     .balance-card .title { font-size: 11px; color: var(--muted); white-space: nowrap; }
     .balance-card .val { font-size: 14px; font-weight: 700; margin-top: 4px; word-break: break-all; }
 
@@ -121,11 +121,13 @@
       transition: opacity 0.15s ease;
     }
     .btn:active { opacity: 0.7; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; min-height: 34px; border-radius: 8px; }
     
     .btn-primary { background: var(--success); color: white; }
     .btn-refund { background: var(--info); color: white; }
     .btn-danger { background: var(--danger); color: white; }
     .btn-ghost { background: var(--bg); color: var(--text); }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     
     .quick-chips { 
       display: flex; 
@@ -180,8 +182,6 @@
     .controls { display: flex; gap: 8px; margin-top: 8px; }
     .controls .btn { flex: 1; padding: 12px 0; }
 
-    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
-    
     .history-table {
       width: 100%;
       border-collapse: collapse;
@@ -194,8 +194,8 @@
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
-    .history-table th:nth-child(1), .history-table td:nth-child(1) { width: 55%; text-align: left; }
-    .history-table th:nth-child(2), .history-table td:nth-child(2) { width: 15%; text-align: center; }
+    .history-table th:nth-child(1), .history-table td:nth-child(1) { width: 50%; text-align: left; }
+    .history-table th:nth-child(2), .history-table td:nth-child(2) { width: 20%; text-align: center; white-space: nowrap; }
     .history-table th:nth-child(3), .history-table td:nth-child(3) { width: 30%; text-align: right; }
 
     .val-plus { color: var(--success); font-weight: 600; }
@@ -207,23 +207,15 @@
     .stat .label { color: var(--muted); font-size: 13px; }
     .stat .value { font-size: 16px; font-weight: 700; margin-top: 4px; }
     
-    #historyWrapper { width: 100%; }
     .hidden { display: none !important; }
 
-    .history-toolbar { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-    
-    .settings-panel {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
+    .settings-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    
     .settings-row { display: flex; gap: 8px; align-items: center; }
+    .settings-row .btn { flex: 1; font-size: 13px; min-height: 40px; padding: 8px 10px; }
 
     .load-more-btn {
       width: 100%;
@@ -239,7 +231,7 @@
 
     .month-picker-container {
       position: relative;
-      margin: 8px 0;
+      margin-bottom: 10px;
       width: 100%;
       cursor: pointer;
     }
@@ -270,6 +262,7 @@
 </head>
 <body>
   <div class="app">
+    <!-- CASHBANK CARD -->
     <div class="card">
       <div class="header-bar">
         <header>
@@ -294,7 +287,7 @@
 
       <form id="mainForm" autocomplete="off">
         <div class="form-grid">
-          <select id="source"><option value="cash">Cash</option><option value="bank">Bank</option></select>
+          <select id="source"><option value="cash" selected>Cash</option><option value="bank">Bank</option></select>
           <input id="amount" placeholder="Enter amount..." inputmode="numeric" />
           <button id="btn000" class="btn btn-ghost" type="button">000</button>
         </div>
@@ -309,36 +302,47 @@
       </form>
     </div>
 
+    <!-- SAVINGS CARD -->
     <div class="card">
-      <div class="history-head">
+      <div class="section-head">
+        <h2>SAVINGS</h2>
+        <button id="toggleSavings" class="btn btn-ghost btn-sm" type="button">Show</button>
+      </div>
+
+      <div id="savingsWrapper" class="hidden">
+        <div class="balance-card savings">
+          <div class="title">Total Savings</div>
+          <div id="savingsBalance" class="val">0</div>
+        </div>
+
+        <form id="savingsForm" autocomplete="off">
+          <div class="form-grid">
+            <select id="savingsSource"><option value="bank" selected>Bank</option><option value="cash">Cash</option></select>
+            <input id="savingsAmount" placeholder="Enter amount..." inputmode="numeric" />
+            <button id="btnSavings000" class="btn btn-ghost" type="button">000</button>
+          </div>
+
+          <div id="savingsQuickChipsContainer" class="quick-chips"></div>
+
+          <div class="controls">
+            <button id="btnSavingsAdd" class="btn btn-primary" type="button">DEPOSIT</button>
+            <button id="btnSavingsSub" class="btn btn-danger" type="button">WITHDRAW</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- HISTORY CARD -->
+    <div class="card">
+      <div class="section-head">
         <h2>HISTORY</h2>
-        <button id="toggleHistory" class="btn btn-ghost" style="padding:6px 10px;font-size:13px" type="button">Show</button>
+        <button id="toggleHistory" class="btn btn-ghost btn-sm" type="button">Show</button>
       </div>
       
       <div id="historyWrapper" class="hidden">
-        <div class="history-toolbar">
-          <button id="btnToggleSettings" class="btn btn-ghost" style="padding:6px 10px; font-size:13px; white-space:nowrap; border-radius:6px; border:1px solid var(--border);" type="button">Settings</button>
-        </div>
-
-        <div id="settingsPanel" class="settings-panel hidden">
-          <div class="settings-row">
-            <input id="currencyInput" type="text" placeholder="Currency" style="flex:1; font-size:13px; padding:6px 10px;" />
-            <button id="btnSaveCurrency" class="btn btn-primary" style="padding:6px 12px; font-size:13px; min-height:36px;" type="button">Save</button>
-          </div>
-          <div class="settings-row">
-            <button id="btnUndo" class="btn btn-ghost" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px; border:1px solid var(--border);" type="button">Undo</button>
-            <button id="btnClearHistory" class="btn btn-danger" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px;" type="button">Clear History</button>
-          </div>
-          <div class="settings-row">
-            <button id="btnExportData" class="btn btn-refund" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px;" type="button">Backup Data</button>
-            <button id="btnImportData" class="btn btn-ghost" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px; border:1px solid var(--border);" type="button">Restore Data</button>
-            <input id="importFileInput" type="file" accept=".json" class="hidden" />
-          </div>
-        </div>
-
         <table class="history-table">
           <thead>
-            <tr><th>Time</th><th style="text-align:center;">Src</th><th style="text-align:right;">Amount</th></tr>
+            <tr><th>Time</th><th>Src</th><th>Amount</th></tr>
           </thead>
           <tbody id="historyBody"></tbody>
         </table>
@@ -346,15 +350,15 @@
       </div>
     </div>
 
+    <!-- MONTH CARD -->
     <div class="card">
-      <div class="history-head">
+      <div class="section-head">
         <h2>MONTH</h2>
-        <button id="toggleMonthly" class="btn btn-ghost" style="padding:6px 10px;font-size:13px" type="button">Show</button>
+        <button id="toggleMonthly" class="btn btn-ghost btn-sm" type="button">Show</button>
       </div>
       <div id="monthlyWrapper" class="hidden">
-        
         <div id="monthPickerContainer" class="month-picker-container">
-          <div id="monthDisplay" class="month-picker-display">OCTOBER 2026 ▾</div>
+          <div id="monthDisplay" class="month-picker-display">DECEMBER 2026 ▾</div>
           <input id="monthPicker" type="month" class="month-picker-native" />
         </div>
 
@@ -370,43 +374,105 @@
         </div>
       </div>
     </div>
+
+    <!-- SETTINGS CARD -->
+    <div class="card">
+      <div class="section-head">
+        <h2>SETTINGS</h2>
+        <button id="toggleSettings" class="btn btn-ghost btn-sm" type="button">Show</button>
+      </div>
+
+      <div id="settingsWrapper" class="hidden">
+        <div class="settings-list">
+          <div class="settings-row">
+            <input id="currencyInput" type="text" placeholder="Currency (e.g. VND)" style="flex:1; font-size:14px; padding:8px 10px;" />
+            <button id="btnSaveCurrency" class="btn btn-primary" style="flex:0 0 84px;" type="button">Save</button>
+          </div>
+          <div class="settings-row">
+            <button id="btnUndo" class="btn btn-outline" type="button">Undo</button>
+            <button id="btnClearHistory" class="btn btn-danger" type="button">Clear History</button>
+          </div>
+          <div class="settings-row">
+            <button id="btnExportData" class="btn btn-refund" type="button">Backup Data</button>
+            <button id="btnImportData" class="btn btn-outline" type="button">Restore Data</button>
+            <input id="importFileInput" type="file" accept=".json" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-  (function(){
-    const STORAGE_KEY="money-manager-v1";
-    const QUICK_CHIPS_KEY="cashbank-quick-chips";
-    const defaultChips = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+  (function () {
+    const STORAGE_KEY = "money-manager-v1";
+    const QUICK_CHIPS_KEY = "cashbank-quick-chips";
+    const DEFAULT_CHIPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000];
+    const MONTH_NAMES = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
 
-    let state={
-      balances:{bank:0,cash:0},
-      history:[],
-      hiddenHistory:[],
-      showHistory:false,
-      showMonthly:false,
-      showSettings:false,
-      quickChips: JSON.parse(localStorage.getItem(QUICK_CHIPS_KEY)) || defaultChips,
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      source: $("source"),
+      amount: $("amount"),
+      btn000: $("btn000"),
+      btnAdd: $("btnAdd"),
+      btnRefund: $("btnRefund"),
+      btnSubtract: $("btnSubtract"),
+      bankBalance: $("bankBalance"),
+      cashBalance: $("cashBalance"),
+      totalBalance: $("totalBalance"),
+      quickChips: $("quickChipsContainer"),
+
+      savingsSource: $("savingsSource"),
+      savingsAmount: $("savingsAmount"),
+      btnSavings000: $("btnSavings000"),
+      btnSavingsAdd: $("btnSavingsAdd"),
+      btnSavingsSub: $("btnSavingsSub"),
+      savingsBalance: $("savingsBalance"),
+      savingsQuickChips: $("savingsQuickChipsContainer"),
+
+      historyBody: $("historyBody"),
+      btnLoadMore: $("btnLoadMore"),
+
+      monthPicker: $("monthPicker"),
+      monthDisplay: $("monthDisplay"),
+      totalExpense: $("totalExpense"),
+      totalIncome: $("totalIncome"),
+
+      currencyBadge: $("currencyBadge"),
+      currencyInput: $("currencyInput"),
+      btnSaveCurrency: $("btnSaveCurrency"),
+      btnUndo: $("btnUndo"),
+      btnClearHistory: $("btnClearHistory"),
+      btnExportData: $("btnExportData"),
+      btnImportData: $("btnImportData"),
+      importFileInput: $("importFileInput")
+    };
+
+    const sections = {
+      savings: { btn: $("toggleSavings"), wrap: $("savingsWrapper") },
+      history: { btn: $("toggleHistory"), wrap: $("historyWrapper") },
+      monthly: { btn: $("toggleMonthly"), wrap: $("monthlyWrapper") },
+      settings: { btn: $("toggleSettings"), wrap: $("settingsWrapper") }
+    };
+
+    const state = {
+      balances: { bank: 0, cash: 0 },
+      savings: 0,
+      history: [],
+      hiddenHistory: [],
+      openSections: { savings: false, history: false, monthly: false, settings: false },
+      quickChips: JSON.parse(localStorage.getItem(QUICK_CHIPS_KEY)) || [...DEFAULT_CHIPS],
       currency: localStorage.getItem("currency") || "VND",
       displayLimit: 30,
-      selectedMonth:(()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`})()
+      selectedMonth: (() => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      })()
     };
-    
-    const sourceEl=document.getElementById("source"), amountEl=document.getElementById("amount");
-    const btn000=document.getElementById("btn000"), btnAdd=document.getElementById("btnAdd"), btnSubtract=document.getElementById("btnSubtract"), btnRefund=document.getElementById("btnRefund"), btnUndo=document.getElementById("btnUndo");
-    const bankBalanceEl=document.getElementById("bankBalance"), cashBalanceEl=document.getElementById("cashBalance"), totalBalanceEl=document.getElementById("totalBalance");
-    const toggleHistoryBtn=document.getElementById("toggleHistory"), historyWrapper=document.getElementById("historyWrapper"), historyBody=document.getElementById("historyBody"), btnLoadMore=document.getElementById("btnLoadMore");
-    const toggleMonthlyBtn=document.getElementById("toggleMonthly"), monthlyWrapper=document.getElementById("monthlyWrapper"), monthPickerContainer=document.getElementById("monthPickerContainer"), monthPicker=document.getElementById("monthPicker"), monthDisplay=document.getElementById("monthDisplay");
-    const totalExpenseEl=document.getElementById("totalExpense"), totalIncomeEl=document.getElementById("totalIncome");
-    const btnClearHistory=document.getElementById("btnClearHistory");
-    const quickChipsContainer=document.getElementById("quickChipsContainer");
-    
-    const currencyBadge=document.getElementById("currencyBadge");
-    const btnToggleSettings=document.getElementById("btnToggleSettings");
-    const settingsPanel=document.getElementById("settingsPanel");
-    const currencyInput=document.getElementById("currencyInput");
-    const btnSaveCurrency=document.getElementById("btnSaveCurrency");
 
-    const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    const fmt = (num) => Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    const srcLabel = (src) => (src === "bank" ? "Bank" : "Cash");
 
     function formatChipLabel(val) {
       if (val >= 1000000 && val % 100000 === 0) {
@@ -420,8 +486,44 @@
       return `+${fmt(val)}`;
     }
 
-    function renderQuickChips() {
-      quickChipsContainer.innerHTML = "";
+    function formatTimeDisplay(d) {
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      return `${hours}:${minutes}${ampm} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        balances: state.balances,
+        savings: state.savings,
+        history: state.history,
+        hiddenHistory: state.hiddenHistory
+      }));
+    }
+
+    function load() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          state.balances = p.balances || state.balances;
+          state.savings = Number(p.savings) || 0;
+          state.history = p.history || [];
+          state.hiddenHistory = p.hiddenHistory || [];
+        } catch (e) {}
+      }
+      els.currencyBadge.textContent = state.currency;
+      els.currencyInput.value = state.currency;
+    }
+
+    function saveQuickChips() {
+      localStorage.setItem(QUICK_CHIPS_KEY, JSON.stringify(state.quickChips));
+    }
+
+    function buildChips(container, targetInput) {
+      container.innerHTML = "";
       state.quickChips.forEach((num, idx) => {
         const item = document.createElement("div");
         item.className = "chip-item";
@@ -430,23 +532,27 @@
         btn.type = "button";
         btn.className = "btn btn-ghost";
         btn.textContent = formatChipLabel(num);
-        btn.onclick = () => addQuick(num);
-
+        btn.onclick = () => {
+          const cur = Number(targetInput.value.replace(/\s+/g, "")) || 0;
+          targetInput.value = fmt(cur + num);
+        };
         item.appendChild(btn);
 
-        if (state.showSettings) {
+        if (state.openSections.settings) {
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "chip-delete-btn";
           delBtn.textContent = "×";
           delBtn.onclick = (e) => {
             e.stopPropagation();
-            removeQuickChip(idx);
+            state.quickChips.splice(idx, 1);
+            saveQuickChips();
+            renderChips();
           };
           item.appendChild(delBtn);
         }
 
-        quickChipsContainer.appendChild(item);
+        container.appendChild(item);
       });
 
       const addBtn = document.createElement("button");
@@ -455,316 +561,320 @@
       addBtn.style.padding = "6px 12px";
       addBtn.style.fontWeight = "bold";
       addBtn.textContent = "＋";
-      addBtn.onclick = promptAddQuickChip;
-      quickChipsContainer.appendChild(addBtn);
-    }
-
-    function promptAddQuickChip() {
-      const input = prompt("Enter quick amount (e.g. 15000 or 200000):");
-      if (input) {
+      addBtn.onclick = () => {
+        const input = prompt("Enter quick amount (e.g. 15000 or 200000):");
+        if (input === null) return;
         const val = Number(input.replace(/\D/g, ""));
-        if (val > 0) {
-          state.quickChips.push(val);
-          state.quickChips.sort((a, b) => a - b);
-          saveQuickChips();
-          renderQuickChips();
-        }
+        if (val <= 0) return alert("Invalid amount! Please enter a number greater than 0.");
+        if (state.quickChips.includes(val)) return alert("This quick amount already exists!");
+        state.quickChips.push(val);
+        state.quickChips.sort((a, b) => a - b);
+        saveQuickChips();
+        renderChips();
+      };
+      container.appendChild(addBtn);
+    }
+
+    function renderChips() {
+      buildChips(els.quickChips, els.amount);
+      buildChips(els.savingsQuickChips, els.savingsAmount);
+    }
+
+    function parseValidAmount(inputEl) {
+      const raw = inputEl.value.replace(/\s+/g, "");
+      const v = Number(raw);
+      if (!raw || isNaN(v) || v <= 0) {
+        alert("Invalid amount! Please enter a valid amount greater than 0.");
+        inputEl.focus();
+        return null;
       }
+      return v;
     }
 
-    function removeQuickChip(index) {
-      state.quickChips.splice(index, 1);
-      saveQuickChips();
-      renderQuickChips();
-    }
-
-    function saveQuickChips() {
-      localStorage.setItem(QUICK_CHIPS_KEY, JSON.stringify(state.quickChips));
-    }
-
-    function updateMonthDisplayLabel() {
-      if(!state.selectedMonth) return;
-      const [y, m] = state.selectedMonth.split("-").map(Number);
-      if(m >= 1 && m <= 12) {
-        monthDisplay.textContent = `${monthNames[m - 1]} ${y} ▾`;
-      }
-    }
-
-    function updateCurrencyDisplay() {
-      currencyBadge.textContent = state.currency;
-      currencyInput.value = state.currency;
-    }
-
-    btnSaveCurrency.addEventListener("click", () => {
-      const val = currencyInput.value.trim().toUpperCase();
-      if(val) {
-        state.currency = val;
-        localStorage.setItem("currency", val);
-        updateCurrencyDisplay();
-        renderBalances();
-        renderMonthly();
-      }
-    });
-
-    btnToggleSettings.addEventListener("click", () => {
-      state.showSettings = !state.showSettings;
-      settingsPanel.classList.toggle("hidden", !state.showSettings);
-      renderQuickChips();
-    });
-
-    function fmt(num){ return Number(num||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g," "); }
-
-    function formatTimeDisplay(d) {
-      let hours = d.getHours();
-      let minutes = String(d.getMinutes()).padStart(2, '0');
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      hours = hours % 12;
-      hours = hours ? hours : 12;
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      return `${hours}:${minutes}${ampm} ${day}/${month}/${year}`;
-    }
-
-    amountEl.addEventListener("input", (e) => {
-      let raw = e.target.value.replace(/\D/g, "");
-      e.target.value = raw ? fmt(raw) : "";
-    });
-
-    window.addQuick = function(num) {
-      let cur = Number(amountEl.value.replace(/\s+/g, "")) || 0;
-      amountEl.value = fmt(cur + num);
-      amountEl.dispatchEvent(new Event('input'));
-    };
-
-    function load(){
-      const raw=localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        try{
-          const p=JSON.parse(raw);
-          state.balances=p.balances||state.balances;
-          state.history=p.history||[];
-          state.hiddenHistory=p.hiddenHistory||[];
-        }catch(e){}
-      }
-      updateCurrencyDisplay();
-    }
-    
-    function save(){
-      localStorage.setItem(STORAGE_KEY,JSON.stringify({balances:state.balances,history:state.history,hiddenHistory:state.hiddenHistory}));
-    }
-
-    function addHistory(val,src,type){
-      const d=new Date();
+    function addHistory(val, src, type, savingsDelta = 0) {
+      const d = new Date();
       state.history.unshift({
-        id:Date.now(), type, src, value:val,
+        id: Date.now(),
+        type,
+        src,
+        value: val,
+        savingsDelta,
         formattedTime: formatTimeDisplay(d),
-        yr: d.getFullYear(), mo: d.getMonth() + 1
+        yr: d.getFullYear(),
+        mo: d.getMonth() + 1
       });
-      save(); render();
-    }
-    
-    function confirmAction(type,val,src){
-      const srcText=src==="bank"?"Bank":"Cash";
-      return confirm(`Confirm "${type}" ${fmt(val)} ${state.currency} / ${srcText}?`);
-    }
-    
-    function add(){const v=Number(amountEl.value.replace(/\s+/g,""));if(v>0&&confirmAction("INCOME",v,sourceEl.value)){state.balances[sourceEl.value]+=v;addHistory(v,sourceEl.value,"Income");amountEl.value="";}}
-    function sub(){const v=Number(amountEl.value.replace(/\s+/g,""));if(v>0&&confirmAction("EXPENSE",v,sourceEl.value)){state.balances[sourceEl.value]-=v;addHistory(v,sourceEl.value,"Expense");amountEl.value="";}}
-    function ref(){const v=Number(amountEl.value.replace(/\s+/g,""));if(v>0&&confirmAction("REFUND",v,sourceEl.value)){state.balances[sourceEl.value]+=v;addHistory(v,sourceEl.value,"Refund");amountEl.value="";}}
-    
-    function undo(){
-      if(state.history.length===0){alert("No transactions to undo.");return;}
-      const last=state.history.shift();
-      if(!confirm(`Undo transaction "${last.type}" ${fmt(last.value)} ${state.currency} / ${last.src==="bank"?"Bank":"Cash"}?`)){
-          state.history.unshift(last); return;
-      }
-      if(last.type==="Income"){state.balances[last.src]-=last.value;}
-      else if(last.type==="Expense"){state.balances[last.src]+=last.value;}
-      else if(last.type==="Refund"){state.balances[last.src]-=last.value;}
-      save(); render();
+      save();
+      render();
     }
 
-    function add000(e){
-      e.preventDefault();
-      const cur=Number(amountEl.value.replace(/\s+/g,""))||0;
-      amountEl.value=cur===0?"1 000":fmt(cur*1000);
-      amountEl.dispatchEvent(new Event('input'));
-    }
-    
-    function renderHistory(){
-      historyBody.innerHTML="";
-      if(state.history.length===0){
-        historyBody.innerHTML="<tr><td colspan='3' style='text-align:center;color:var(--muted);padding:12px'>No data available</td></tr>";
-        btnLoadMore.classList.add("hidden");
+    function handleMainTx(type) {
+      const v = parseValidAmount(els.amount);
+      if (!v) return;
+      const src = els.source.value;
+      const name = srcLabel(src);
+
+      if (type === "Expense" && v > state.balances[src]) {
+        alert(`Insufficient ${name} balance!\nRequested: ${fmt(v)} ${state.currency}\nAvailable ${name}: ${fmt(state.balances[src])} ${state.currency}`);
+        els.amount.focus();
         return;
       }
-      
-      const visibleData = state.history.slice(0, state.displayLimit);
-      visibleData.forEach(h=>{
-        const tr=document.createElement("tr");
-        const isPlus = h.type === "Income";
-        const isRefund = h.type === "Refund";
-        
-        let valClass = "val-minus";
-        let sourceClass = "val-minus";
-        let sign = "-";
 
-        if(isPlus) {
-          valClass = "val-plus";
-          sourceClass = "val-plus";
-          sign = "+";
-        } else if(isRefund) {
-          valClass = "val-info";
-          sourceClass = "val-info";
-          sign = "+";
-        }
+      if (!confirm(`Confirm "${type.toUpperCase()}" ${fmt(v)} ${state.currency} / ${name}?`)) return;
 
-        const timeDisplay = h.formattedTime || (h.time + " (" + h.date + ")");
-        const srcDisplay = h.src === "bank" ? "B" : "C";
-        
-        tr.innerHTML=`
-          <td>${timeDisplay}</td>
-          <td style="text-align:center;" class="${sourceClass}">${srcDisplay}</td>
-          <td class="right ${valClass}">${sign}${fmt(h.value)}</td>
-        `;
-        historyBody.appendChild(tr);
-      });
-
-      if(state.history.length > state.displayLimit) {
-        btnLoadMore.classList.remove("hidden");
-      } else {
-        btnLoadMore.classList.add("hidden");
-      }
+      state.balances[src] += type === "Expense" ? -v : v;
+      addHistory(v, src, type);
+      els.amount.value = "";
     }
 
-    btnLoadMore.addEventListener("click", () => {
+    function handleSavingsTx(isDeposit) {
+      const v = parseValidAmount(els.savingsAmount);
+      if (!v) return;
+      const src = els.savingsSource.value;
+      const name = srcLabel(src);
+
+      if (isDeposit && v > state.balances[src]) {
+        alert(`Insufficient ${name} balance to deposit into Savings!\nRequested: ${fmt(v)} ${state.currency}\nAvailable ${name}: ${fmt(state.balances[src])} ${state.currency}`);
+        els.savingsAmount.focus();
+        return;
+      }
+      if (!isDeposit && v > state.savings) {
+        alert(`Insufficient Savings balance to withdraw!\nRequested: ${fmt(v)} ${state.currency}\nAvailable Savings: ${fmt(state.savings)} ${state.currency}`);
+        els.savingsAmount.focus();
+        return;
+      }
+
+      const label = isDeposit ? "DEPOSIT TO SAVINGS" : "WITHDRAW FROM SAVINGS";
+      if (!confirm(`Confirm "${label}" ${fmt(v)} ${state.currency} / ${name}?`)) return;
+
+      if (isDeposit) {
+        state.savings += v;
+        state.balances[src] -= v;
+        addHistory(v, src, "Expense", v);
+      } else {
+        state.savings -= v;
+        state.balances[src] += v;
+        addHistory(v, src, "Refund", -v);
+      }
+      els.savingsAmount.value = "";
+    }
+
+    function undoLast() {
+      if (!state.history.length) return alert("No transactions to undo.");
+      const last = state.history[0];
+      const name = srcLabel(last.src);
+      const label = last.savingsDelta
+        ? (last.savingsDelta > 0 ? "DEPOSIT TO SAVINGS" : "WITHDRAW FROM SAVINGS")
+        : last.type;
+
+      if (last.savingsDelta) {
+        if (last.savingsDelta > 0 && state.savings < last.savingsDelta) {
+          return alert(`Cannot undo deposit: current Savings balance (${fmt(state.savings)} ${state.currency}) is lower than ${fmt(last.savingsDelta)} ${state.currency}.`);
+        }
+        if (last.savingsDelta < 0 && state.balances[last.src] < Math.abs(last.savingsDelta)) {
+          return alert(`Cannot undo withdraw: current ${name} balance (${fmt(state.balances[last.src])} ${state.currency}) is lower than ${fmt(Math.abs(last.savingsDelta))} ${state.currency}.`);
+        }
+      } else if ((last.type === "Income" || last.type === "Refund") && state.balances[last.src] < last.value) {
+        return alert(`Cannot undo ${last.type}: current ${name} balance (${fmt(state.balances[last.src])} ${state.currency}) is lower than ${fmt(last.value)} ${state.currency}.`);
+      }
+
+      if (!confirm(`Undo transaction "${label}" ${fmt(last.value)} ${state.currency} / ${name}?`)) return;
+
+      state.history.shift();
+      if (last.savingsDelta) {
+        state.savings -= last.savingsDelta;
+        state.balances[last.src] += last.savingsDelta;
+      } else if (last.type === "Expense") {
+        state.balances[last.src] += last.value;
+      } else {
+        state.balances[last.src] -= last.value;
+      }
+      save();
+      render();
+    }
+
+    function renderBalances() {
+      const { bank, cash } = state.balances;
+      els.bankBalance.textContent = fmt(bank);
+      els.cashBalance.textContent = fmt(cash);
+      els.totalBalance.textContent = fmt(bank + cash);
+      els.savingsBalance.textContent = fmt(state.savings);
+    }
+
+    function renderHistory() {
+      els.historyBody.innerHTML = "";
+      if (!state.history.length) {
+        els.historyBody.innerHTML = "<tr><td colspan='3' style='text-align:center;color:var(--muted);padding:12px'>No data available</td></tr>";
+        els.btnLoadMore.classList.add("hidden");
+        return;
+      }
+
+      state.history.slice(0, state.displayLimit).forEach((h) => {
+        const tr = document.createElement("tr");
+        const isPlus = h.type === "Income";
+        const isRefund = h.type === "Refund";
+        const cls = isPlus ? "val-plus" : isRefund ? "val-info" : "val-minus";
+        const sign = isPlus || isRefund ? "+" : "-";
+        const baseSrc = h.src === "bank" ? "B" : "C";
+        const srcDisplay = h.savingsDelta > 0
+          ? `${baseSrc}->S`
+          : h.savingsDelta < 0
+            ? `S->${baseSrc}`
+            : baseSrc;
+
+        tr.innerHTML = `
+          <td>${h.formattedTime || `${h.time} (${h.date})`}</td>
+          <td class="${cls}">${srcDisplay}</td>
+          <td class="${cls}">${sign}${fmt(h.value)}</td>
+        `;
+        els.historyBody.appendChild(tr);
+      });
+
+      els.btnLoadMore.classList.toggle("hidden", state.history.length <= state.displayLimit);
+    }
+
+    function renderMonthly() {
+      if (!state.selectedMonth) return;
+      const [y, m] = state.selectedMonth.split("-").map(Number);
+      if (m >= 1 && m <= 12) {
+        els.monthDisplay.textContent = `${MONTH_NAMES[m - 1]} ${y} ▾`;
+      }
+
+      const rec = [...state.history, ...state.hiddenHistory].filter((h) => {
+        if (h.yr && h.mo) return h.yr === y && h.mo === m;
+        const parts = (h.date || "").replace(/[^\d/]/g, "").split("/");
+        return parts.length >= 3 && Number(parts[2]) === y && Number(parts[1]) === m;
+      });
+
+      const rawExpense = rec.filter((h) => h.type === "Expense").reduce((s, h) => s + h.value, 0);
+      const refund = rec.filter((h) => h.type === "Refund").reduce((s, h) => s + h.value, 0);
+      const income = rec.filter((h) => h.type === "Income").reduce((s, h) => s + h.value, 0);
+
+      els.totalExpense.textContent = fmt(Math.max(rawExpense - refund, 0));
+      els.totalIncome.textContent = fmt(income);
+    }
+
+    function render() {
+      renderBalances();
+      renderChips();
+      els.monthPicker.value = state.selectedMonth;
+
+      Object.entries(sections).forEach(([key, { btn, wrap }]) => {
+        const isOpen = state.openSections[key];
+        wrap.classList.toggle("hidden", !isOpen);
+        btn.textContent = isOpen ? "Hide" : "Show";
+      });
+
+      requestAnimationFrame(() => {
+        renderHistory();
+        renderMonthly();
+      });
+    }
+
+    // Bind numeric formatting & 000 buttons
+    [
+      [els.amount, els.btn000],
+      [els.savingsAmount, els.btnSavings000]
+    ].forEach(([inputEl, btn000El]) => {
+      inputEl.addEventListener("input", (e) => {
+        const raw = e.target.value.replace(/\D/g, "");
+        e.target.value = raw ? fmt(raw) : "";
+      });
+      btn000El.addEventListener("click", (e) => {
+        e.preventDefault();
+        const cur = Number(inputEl.value.replace(/\s+/g, "")) || 0;
+        inputEl.value = cur === 0 ? "1 000" : fmt(cur * 1000);
+      });
+    });
+
+    // Bind section toggles
+    Object.entries(sections).forEach(([key, { btn }]) => {
+      btn.addEventListener("click", () => {
+        state.openSections[key] = !state.openSections[key];
+        render();
+      });
+    });
+
+    // Bind transactions
+    $("mainForm").addEventListener("submit", (e) => { e.preventDefault(); handleMainTx("Income"); });
+    els.btnAdd.addEventListener("click", () => handleMainTx("Income"));
+    els.btnRefund.addEventListener("click", () => handleMainTx("Refund"));
+    els.btnSubtract.addEventListener("click", () => handleMainTx("Expense"));
+
+    $("savingsForm").addEventListener("submit", (e) => { e.preventDefault(); handleSavingsTx(true); });
+    els.btnSavingsAdd.addEventListener("click", () => handleSavingsTx(true));
+    els.btnSavingsSub.addEventListener("click", () => handleSavingsTx(false));
+
+    // Bind History & Month controls
+    els.btnLoadMore.addEventListener("click", () => {
       state.displayLimit += 30;
       renderHistory();
     });
-
-    function renderBalances(){
-      const b=state.balances.bank, c=state.balances.cash, t=b+c;
-      bankBalanceEl.textContent=fmt(b);
-      cashBalanceEl.textContent=fmt(c);
-      totalBalanceEl.textContent=fmt(t);
-    }
-    
-    function renderMonthly(){
-        if(!state.selectedMonth) return;
-        updateMonthDisplayLabel();
-        const [y,m]=state.selectedMonth.split("-").map(Number);
-        const allData = [...state.history, ...state.hiddenHistory];
-        
-        const rec=allData.filter(h=>{
-          if(h.yr && h.mo) return h.yr === y && h.mo === m;
-          const cleanDate = (h.date || "").replace(/[^\d/]/g, "");
-          const parts=cleanDate.split("/");
-          if(parts.length>=3) return Number(parts[2])===y && Number(parts[1])===m;
-          return false;
-        });
-        
-        let expense=rec.filter(h=>h.type==="Expense").reduce((s,h)=>s+h.value,0);
-        const refund=rec.filter(h=>h.type==="Refund").reduce((s,h)=>s+h.value,0);
-        const income=rec.filter(h=>h.type==="Income").reduce((s,h)=>s+h.value,0);
-        expense=Math.max(expense-refund,0);
-        totalExpenseEl.textContent=fmt(expense); totalIncomeEl.textContent=fmt(income);
-    }
-
-    function render(){
-        renderBalances();
-        renderQuickChips();
-        monthPicker.value=state.selectedMonth;
-        historyWrapper.classList.toggle("hidden",!state.showHistory);
-        toggleHistoryBtn.textContent=state.showHistory?"Hide":"Show";
-        monthlyWrapper.classList.toggle("hidden",!state.showMonthly);
-        toggleMonthlyBtn.textContent=state.showMonthly?"Hide":"Show";
-        settingsPanel.classList.toggle("hidden", !state.showSettings);
-
-        requestAnimationFrame(() => {
-          renderHistory();
-          renderMonthly();
-        });
-    }
-
-    load();
-    btn000.addEventListener("click",add000);
-    document.getElementById("mainForm").addEventListener("submit",e=>{e.preventDefault();add();});
-    btnAdd.addEventListener("click",e=>{e.preventDefault();add();});
-    btnSubtract.addEventListener("click",e=>{e.preventDefault();sub();});
-    btnRefund.addEventListener("click",e=>{e.preventDefault();ref();});
-    btnUndo.addEventListener("click",e=>{e.preventDefault();undo();});
-    
-    btnClearHistory.addEventListener("click", () => {
-        if(state.history.length === 0){ alert("History is empty!"); return; }
-        if(confirm("Are you sure?")){
-            state.hiddenHistory = [...state.hiddenHistory, ...state.history];
-            state.history = []; 
-            save(); render();
-        }
-    });
-
-    toggleHistoryBtn.addEventListener("click", () => {
-      state.showHistory = !state.showHistory;
-      if (!state.showHistory) {
-      state.showSettings = false;
-      }
-      render();
-    });
-    toggleMonthlyBtn.addEventListener("click",()=>{state.showMonthly=!state.showMonthly;render();});
-    monthPicker.addEventListener("change",e=>{
-      state.selectedMonth=e.target.value;
+    els.monthPicker.addEventListener("change", (e) => {
+      state.selectedMonth = e.target.value;
       renderMonthly();
     });
 
-    const btnExportData = document.getElementById("btnExportData");
-    const btnImportData = document.getElementById("btnImportData");
-    const importFileInput = document.getElementById("importFileInput");
+    // Bind Settings controls
+    els.btnSaveCurrency.addEventListener("click", () => {
+      const val = els.currencyInput.value.trim().toUpperCase();
+      if (!val) return alert("Please enter a valid currency code (e.g. VND, USD)!");
+      state.currency = val;
+      localStorage.setItem("currency", val);
+      els.currencyBadge.textContent = val;
+      els.currencyInput.value = val;
+      renderBalances();
+      renderMonthly();
+    });
 
-    btnExportData.addEventListener("click", () => {
-      const backupPayload = {
+    els.btnUndo.addEventListener("click", undoLast);
+
+    els.btnClearHistory.addEventListener("click", () => {
+      if (!state.history.length) return alert("History is empty!");
+      if (confirm("Are you sure?")) {
+        state.hiddenHistory = [...state.hiddenHistory, ...state.history];
+        state.history = [];
+        save();
+        render();
+      }
+    });
+
+    els.btnExportData.addEventListener("click", () => {
+      const payload = {
         app: "Cashbank",
         exportedAt: new Date().toISOString(),
         balances: state.balances,
+        savings: state.savings,
         history: state.history,
         hiddenHistory: state.hiddenHistory,
         quickChips: state.quickChips,
         currency: state.currency
       };
-
-      const dataStr = JSON.stringify(backupPayload, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      
       const a = document.createElement("a");
-      const dateTag = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `cashbank-backup-${dateTag}.json`;
+      a.download = `cashbank-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     });
 
-    btnImportData.addEventListener("click", () => {
-      importFileInput.click();
-    });
+    els.btnImportData.addEventListener("click", () => els.importFileInput.click());
 
-    importFileInput.addEventListener("change", (e) => {
+    els.importFileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
           const imported = JSON.parse(event.target.result);
           if (!imported.balances || !Array.isArray(imported.history)) {
-            alert("File sao lưu không hợp lệ!");
-            return;
+            return alert("File sao lưu không hợp lệ!");
           }
-
           if (confirm("Khôi phục dữ liệu từ file này? Dữ liệu hiện tại trên ứng dụng sẽ bị ghi đè.")) {
             state.balances = imported.balances;
+            state.savings = Number(imported.savings) || 0;
             state.history = imported.history || [];
             state.hiddenHistory = imported.hiddenHistory || [];
             if (Array.isArray(imported.quickChips)) {
@@ -774,7 +884,8 @@
             if (imported.currency) {
               state.currency = imported.currency;
               localStorage.setItem("currency", state.currency);
-              updateCurrencyDisplay();
+              els.currencyBadge.textContent = state.currency;
+              els.currencyInput.value = state.currency;
             }
             save();
             render();
@@ -783,39 +894,25 @@
         } catch (err) {
           alert("Lỗi đọc file! Vui lòng chọn đúng file .json đã xuất từ Cashbank.");
         }
-        importFileInput.value = "";
+        els.importFileInput.value = "";
       };
       reader.readAsText(file);
     });
-    
-    requestAnimationFrame(() => {
-      render();
-    });
+
+    load();
+    requestAnimationFrame(render);
   })();
   </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' })
-        .then(reg => {
-          console.log('SW registered:', reg);
-        })
-        .catch(err => {
-          console.error('SW registration failed:', err);
-        });
-
-      if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().then(persistent => {
-          if (persistent) {
-            console.log("Storage will not be cleared by system eviction");
-          } else {
-            console.log("Storage may be cleared under storage pressure");
-          }
-        });
-      }
-    });
-  }
-</script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      });
+    }
+  </script>
 </body>
 </html>
-<!-- Made by AI -->
+<!-- Made with AI -->
