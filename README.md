@@ -206,3 +206,5 @@ Mọi thao tác trên ứng dụng đều tự động cập nhật đồng bộ
 
 3\. Mở thẻ \*\*SETTINGS\*\* ở cuối trang để tùy chỉnh đơn vị tiền tệ (mặc định: `VND`), quản lý các nút mệnh giá nhanh hoặc sao lưu dữ liệu định kỳ.
 
+MADE WITH AI
+
