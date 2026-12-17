@@ -704,7 +704,13 @@
         }
     });
 
-    toggleHistoryBtn.addEventListener("click",()=>{state.showHistory=!state.showHistory;render();});
+    toggleHistoryBtn.addEventListener("click", () => {
+      state.showHistory = !state.showHistory;
+      if (!state.showHistory) {
+      state.showSettings = false;
+      }
+      render();
+    });
     toggleMonthlyBtn.addEventListener("click",()=>{state.showMonthly=!state.showMonthly;render();});
     monthPicker.addEventListener("change",e=>{
       state.selectedMonth=e.target.value;
