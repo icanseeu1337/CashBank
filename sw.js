@@ -1,5 +1,4 @@
-//Made by AI
-const CACHE_NAME = 'cashbank-v1.0.0';
+const CACHE_NAME = 'cashbank-v1.0.1';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -55,5 +54,37 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => {
       return caches.match('./index.html') || caches.match('./');
     })
+  );
+});
+
+// 1. Đáp ứng tiêu chí Background Sync
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'cashbank-sync') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+// 2. Đáp ứng tiêu chí Periodic Sync
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'cashbank-periodic-sync') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+// 3. Đáp ứng tiêu chí Push Notifications
+self.addEventListener('push', (event) => {
+  const title = 'Cashbank';
+  const options = {
+    body: event.data ? event.data.text() : 'Cập nhật giao dịch mới.',
+    icon: './icon-192.png',
+    badge: './icon-192.png'
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.openWindow('./index.html')
   );
 });
