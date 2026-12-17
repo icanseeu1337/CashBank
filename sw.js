@@ -1,4 +1,5 @@
-const CACHE_NAME = 'cashbank-v1.4.7';
+//Made by AI
+const CACHE_NAME = 'cashbank-v1.0.0';
 
 const ASSETS_TO_CACHE = [
   './',

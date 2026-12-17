@@ -329,6 +329,11 @@
             <button id="btnUndo" class="btn btn-ghost" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px; border:1px solid var(--border);" type="button">Undo</button>
             <button id="btnClearHistory" class="btn btn-danger" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px;" type="button">Clear History</button>
           </div>
+          <div class="settings-row">
+            <button id="btnExportData" class="btn btn-refund" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px;" type="button">Backup Data</button>
+            <button id="btnImportData" class="btn btn-ghost" style="flex:1; padding:6px 10px; font-size:13px; border-radius:6px; border:1px solid var(--border);" type="button">Restore Data</button>
+            <input id="importFileInput" type="file" accept=".json" class="hidden" />
+          </div>
         </div>
 
         <table class="history-table">
@@ -705,6 +710,77 @@
       state.selectedMonth=e.target.value;
       renderMonthly();
     });
+
+    const btnExportData = document.getElementById("btnExportData");
+    const btnImportData = document.getElementById("btnImportData");
+    const importFileInput = document.getElementById("importFileInput");
+
+    btnExportData.addEventListener("click", () => {
+      const backupPayload = {
+        app: "Cashbank",
+        exportedAt: new Date().toISOString(),
+        balances: state.balances,
+        history: state.history,
+        hiddenHistory: state.hiddenHistory,
+        quickChips: state.quickChips,
+        currency: state.currency
+      };
+
+      const dataStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement("a");
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `cashbank-backup-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    btnImportData.addEventListener("click", () => {
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (!imported.balances || !Array.isArray(imported.history)) {
+            alert("File sao lưu không hợp lệ!");
+            return;
+          }
+
+          if (confirm("Khôi phục dữ liệu từ file này? Dữ liệu hiện tại trên ứng dụng sẽ bị ghi đè.")) {
+            state.balances = imported.balances;
+            state.history = imported.history || [];
+            state.hiddenHistory = imported.hiddenHistory || [];
+            if (Array.isArray(imported.quickChips)) {
+              state.quickChips = imported.quickChips;
+              saveQuickChips();
+            }
+            if (imported.currency) {
+              state.currency = imported.currency;
+              localStorage.setItem("currency", state.currency);
+              updateCurrencyDisplay();
+            }
+            save();
+            render();
+            alert("Khôi phục dữ liệu thành công!");
+          }
+        } catch (err) {
+          alert("Lỗi đọc file! Vui lòng chọn đúng file .json đã xuất từ Cashbank.");
+        }
+        importFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
     
     requestAnimationFrame(() => {
       render();
@@ -736,3 +812,4 @@
 </script>
 </body>
 </html>
+<!-- Made by AI -->
