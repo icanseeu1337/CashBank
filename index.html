@@ -19,6 +19,7 @@
       --success: #16a34a;
       --danger: #dc2626;
       --info: #0284c7;
+      --warning: #d97706;
       --shadow: 0 2px 8px rgba(0,0,0,0.04);
       --radius: 12px;
     }
@@ -205,7 +206,8 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat { padding: 10px; border-radius: 10px; text-align: center; }
     .stat .label { color: var(--muted); font-size: 13px; }
-    .stat .value { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .stat .value { font-size: 16px; font-weight: 700; margin-top: 4px; word-break: break-all; }
+    .stat-full { margin-top: 10px; }
     
     .hidden { display: none !important; }
 
@@ -372,6 +374,11 @@
             <div id="totalIncome" class="value" style="color:var(--success)">0</div>
           </div>
         </div>
+
+        <div class="stat stat-full" style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25)">
+          <div class="label">Monthly Savings</div>
+          <div id="totalMonthlySavings" class="value" style="color:var(--warning)">0</div>
+        </div>
       </div>
     </div>
 
@@ -438,6 +445,7 @@
       monthDisplay: $("monthDisplay"),
       totalExpense: $("totalExpense"),
       totalIncome: $("totalIncome"),
+      totalMonthlySavings: $("totalMonthlySavings"),
 
       currencyBadge: $("currencyBadge"),
       currencyInput: $("currencyInput"),
@@ -471,7 +479,11 @@
       })()
     };
 
-    const fmt = (num) => Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    const fmt = (num) => {
+      const n = Number(num || 0);
+      const sign = n < 0 ? "-" : "";
+      return sign + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    };
     const srcLabel = (src) => (src === "bank" ? "Bank" : "Cash");
 
     function formatChipLabel(val) {
@@ -745,12 +757,16 @@
         return parts.length >= 3 && Number(parts[2]) === y && Number(parts[1]) === m;
       });
 
-      const rawExpense = rec.filter((h) => h.type === "Expense").reduce((s, h) => s + h.value, 0);
-      const refund = rec.filter((h) => h.type === "Refund").reduce((s, h) => s + h.value, 0);
-      const income = rec.filter((h) => h.type === "Income").reduce((s, h) => s + h.value, 0);
+      const regularRec = rec.filter((h) => !h.savingsDelta);
+      const rawExpense = regularRec.filter((h) => h.type === "Expense").reduce((s, h) => s + h.value, 0);
+      const refund = regularRec.filter((h) => h.type === "Refund").reduce((s, h) => s + h.value, 0);
+      const income = regularRec.filter((h) => h.type === "Income").reduce((s, h) => s + h.value, 0);
+      const netSavings = rec.reduce((s, h) => s + (Number(h.savingsDelta) || 0), 0);
 
       els.totalExpense.textContent = fmt(Math.max(rawExpense - refund, 0));
       els.totalIncome.textContent = fmt(income);
+      els.totalMonthlySavings.textContent = fmt(netSavings);
+      els.totalMonthlySavings.style.color = netSavings < 0 ? "var(--danger)" : "var(--warning)";
     }
 
     function render() {
@@ -915,4 +931,4 @@
   </script>
 </body>
 </html>
-<!-- Made with AI -->
+<!-- Made by AI -->
