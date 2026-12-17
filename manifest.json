@@ -8,6 +8,7 @@
   "scope": "./",
   "scope_extensions": [
     {
+      "type": "origin",
       "origin": "https://icanseeu1337.github.io"
     }
   ],
