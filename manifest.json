@@ -5,12 +5,41 @@
   "description": "Personal cash and bank balance manager.",
   "start_url": "./index.html",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": ["tabbed", "window-controls-overlay", "standalone"],
   "background_color": "#f3f4f6",
   "theme_color": "#f3f4f6",
   "orientation": "portrait",
   "launch_handler": {
     "client_mode": "focus-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "note_taking": {
+    "new_note_url": "./index.html"
+  },
+  "tab_strip": {
+    "home_tab": {
+      "url": "./index.html"
+    },
+    "new_tab_button": {
+      "url": "./index.html"
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+cashbank",
+      "url": "./index.html?action=%s"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
   },
   "shortcuts": [
     {
@@ -27,6 +56,30 @@
       "accept": {
         "application/json": [".json"]
       }
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Cashbank Balance",
+      "short_name": "Balance",
+      "description": "Quick view of your Cash and Bank balance",
+      "tag": "cashbank-widget",
+      "ms_ac_template": "./manifest.json",
+      "data": "./manifest.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "./icon-512.png",
+          "sizes": "512x512",
+          "label": "Cashbank Widget"
+        }
+      ],
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "icons": [
